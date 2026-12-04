@@ -16,20 +16,20 @@ s = socket.socket()
 s.bind(('localhost', 8000))
 s.listen(1)
 
-print("Waiting for client...")
-c, addr = s.accept()
+print("Waiting for connection...")
+
+conn, addr = s.accept()
+print("Connected to", addr)
 
 while True:
-    data = c.recv(1024).decode()
-
-    if data == "exit":
+    data = conn.recv(1024).decode()
+    if not data:
         break
+    print("Frames received:", data)
+    ack = "ACK for " + data
+    conn.send(ack.encode())
 
-    print("Frame received:", data)
-    c.send("ACK".encode())
-
-c.close()
-s.close()
+conn.close()
 client
 import socket
 
@@ -39,26 +39,26 @@ s.connect(('localhost', 8000))
 n = int(input("Enter number of frames: "))
 w = int(input("Enter window size: "))
 
-frames = [input("Enter frame: ") for i in range(n)]
-
+frames = list(range(1, n+1))
 i = 0
 
 while i < n:
-    for j in range(i, min(i + w, n)):
-        s.send(frames[j].encode())
-        print("Frame sent:", frames[j])
+    send_frames = frames[i:i+w]
+    msg = " ".join(map(str, send_frames))
+    print("Sending frames:", msg)
 
-    for j in range(i, min(i + w, n)):
-        ack = s.recv(1024).decode()
-        print("Acknowledgement received:", ack)
+    s.send(msg.encode())
+
+    ack = s.recv(1024).decode()
+    print("Received:", ack)
 
     i += w
 
-s.send("exit".encode())
 s.close()
 ```
 ## OUPUT
-<img width="1917" height="1078" alt="Screenshot 2026-12-02 083035" src="https://github.com/user-attachments/assets/5a62c30f-b744-486f-8d7e-cfa2aebe1555" />
+<img width="1917" height="1077" alt="image" src="https://github.com/user-attachments/assets/be962dc9-f2b4-4360-975a-5e7e1238ed97" />
+
 
 ## RESULT
 Thus, python program to perform stop and wait protocol was successfully executed
